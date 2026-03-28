@@ -13,7 +13,9 @@ DEFAULT_BUNDLE_KEYS = {
 def resolve_bundle_key(bundle_sub_id: str) -> bytes:
     if bundle_sub_id in DEFAULT_BUNDLE_KEYS:
         return DEFAULT_BUNDLE_KEYS[bundle_sub_id]
-    raise KeyError(f"unsupported bundle_sub_id: {bundle_sub_id}")
+    else:  # fallback
+        return DEFAULT_BUNDLE_KEYS["FixedKeyIdentifier"]
+        # raise KeyError(f"unsupported bundle_sub_id: {bundle_sub_id}")
 
 
 class Bundle:
