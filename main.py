@@ -12,7 +12,11 @@ def main() -> None:
         for f in dir.rglob("*.bundle"):
             print(f"Processing {f.name}")
 
-            bundle = pack.load(f)
+            try:
+                bundle = pack.load(f)
+            except Exception as e:
+                print(f"Error loading {f.name}: {e}")
+                continue
 
             out = out_dir / dir.name / f.name
             out.parent.mkdir(parents=True, exist_ok=True)
