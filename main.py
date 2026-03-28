@@ -4,13 +4,12 @@ from octo import AssetPack
 
 
 def main() -> None:
-    out_dir = Path("out")
+    out_dir = Path("output")
+    catalog_path = "input/catalog.bin"
 
-    target_env = "Android"
-
-    pack = AssetPack(Path("UnityDataAssetPack/assets/aa"))
-    for dir in (pack.root / target_env).iterdir():
-        for f in (pack.root / target_env / dir.name).glob("*.bundle"):
+    pack = AssetPack(catalog_path)
+    for dir in Path("input").iterdir():
+        for f in dir.rglob("*.bundle"):
             print(f"Processing {f.name}")
 
             bundle = pack.load(f)

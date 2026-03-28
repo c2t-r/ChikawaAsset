@@ -9,7 +9,13 @@ wheels/
 # Virtual environments
 .venv
 
+catalog.bin
 il2cpp.cs
 
-UnityDataAssetPack
-out
+UnityDataAssetPack/
+assets/
+aa/
+Android/
+
+input/
+output/

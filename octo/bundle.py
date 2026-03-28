@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from collections.abc import Callable
 from pathlib import Path
 
 from octo.catalog import AssetBundle
@@ -11,12 +10,7 @@ DEFAULT_BUNDLE_KEYS = {
 }
 
 
-def resolve_bundle_key(
-    bundle_sub_id: str,
-    key_resolver: Callable[[str], bytes] | None = None,
-) -> bytes:
-    if key_resolver is not None:
-        return key_resolver(bundle_sub_id)
+def resolve_bundle_key(bundle_sub_id: str) -> bytes:
     if bundle_sub_id in DEFAULT_BUNDLE_KEYS:
         return DEFAULT_BUNDLE_KEYS[bundle_sub_id]
     raise KeyError(f"unsupported bundle_sub_id: {bundle_sub_id}")
@@ -31,17 +25,14 @@ class Bundle:
         self,
         bundle_path: Path,
         record: AssetBundle,
-        *,
-        key_resolver: Callable[[str], bytes] | None = None,
     ) -> None:
         self.path = bundle_path.resolve()
         self.record = record
-        self._key_resolver = key_resolver
         self._decrypt()
 
     def _decrypt(self) -> None:
         encrypted = self.path.read_bytes()
-        key = resolve_bundle_key(self.record.request_options.bundle_sub_id, self._key_resolver)
+        key = resolve_bundle_key(self.record.request_options.bundle_sub_id)
         self.decrypted = decrypt_bundle(encrypted, key)
 
     def __repr__(self) -> str:

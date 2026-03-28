@@ -319,7 +319,7 @@ def resolve_catalog(catalog: RawCatalog) -> Catalog:
     return grouped_entries
 
 
-def load_catalog(root: Path = Path("UnityDataAssetPack/assets/aa")) -> Catalog:
-    decrypted = decrypt_catalog_file(root / "catalog.bin")
+def load_catalog(root: Path = Path("UnityDataAssetPack/assets/aa/catalog.bin")) -> Catalog:
+    decrypted = decrypt_catalog_file(root)
     catalog = parse_catalog(decrypted)
     return resolve_catalog(catalog)
