@@ -1,9 +1,10 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 
 from octo.bundle import Bundle
-from octo.catalog import Catalog, load_catalog_records
+from octo.catalog import AssetBundle, Catalog, load_catalog
 
 
 class AssetPack:
@@ -14,31 +15,28 @@ class AssetPack:
         self.root = Path(root).resolve()
         if not self.root.is_dir():
             raise FileNotFoundError(f"asset pack directory not found: {self.root}")
-        self.catalog = load_catalog_records(self.root)
+        self.catalog = load_catalog(self.root)
 
     def load(
         self,
         bundle_path: str | Path,
+        *,
+        key_resolver: Callable[[str], bytes] | None = None,
     ) -> Bundle:
         bundle_path = Path(bundle_path)
         if not bundle_path.exists():
-            candidate = self.root / _path_suffix(bundle_path)
-            if candidate.exists():
-                bundle_path = candidate
-        bundle_path = bundle_path.resolve()
+            raise FileNotFoundError(f"bundle not found: {bundle_path}")
 
         record = self._find_record(bundle_path)
-        return Bundle(bundle_path, record)
+        return Bundle(bundle_path, record, key_resolver=key_resolver)
 
-    def _find_record(self, bundle_path: Path) -> BundleRecord:
-        target_suffix = _path_suffix(bundle_path)
-        exact = [r for r in self.records if _path_suffix(r.internal_path) == target_suffix]
+    def _find_record(self, bundle_path: Path) -> AssetBundle:
+        target = bundle_path.name
+        exact = [r for r in self.catalog.asset_bundle if r.bundle_file == target]
         if len(exact) == 1:
             return exact[0]
-        by_name = [r for r in self.records if Path(r.internal_path).name == bundle_path.name]
-        if len(by_name) == 1:
-            return by_name[0]
-        raise ValueError(f"bundle not found in catalog: {bundle_path}")
+        else:
+            raise ValueError(f"bundle not found in catalog: {bundle_path}")
 
     def __repr__(self) -> str:
-        return f"AssetPack(root={self.root}, bundles={len(self.records)})"
+        return f"AssetPack(root={self.root}, bundles={len(self.catalog.asset_bundle)})"
