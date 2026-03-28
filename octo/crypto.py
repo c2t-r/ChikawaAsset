@@ -53,17 +53,11 @@ def decrypt_bundle(
     return bytes(result)
 
 
-def derive_octo_default_key(data: bytes) -> bytes:
-    if len(data) < KEY_HEADER_SIZE:
-        raise ValueError(f"catalog.bin must be at least {KEY_HEADER_SIZE} bytes")
-    return data[8:16] + data[24:32] + data[0:8] + data[16:24]
-
-
 def decrypt_catalog_bytes(data: bytes) -> bytes:
     if len(data) <= KEY_HEADER_SIZE:
         raise ValueError("catalog.bin does not contain any ciphertext payload")
 
-    key = derive_octo_default_key(data)
+    key = data[8:16] + data[24:32] + data[0:8] + data[16:24]
     plain = AES.new(key, AES.MODE_CBC, iv=ZERO_IV).decrypt(data[KEY_HEADER_SIZE:])
     pad = plain[-1]
     if pad < 1 or pad > BLOCK_SIZE:

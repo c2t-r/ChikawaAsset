@@ -3,18 +3,18 @@ from __future__ import annotations
 from pathlib import Path
 
 from octo.bundle import Bundle
-from octo.catalog import BundleRecord, _path_suffix, load_catalog_records
+from octo.catalog import Catalog, load_catalog_records
 
 
 class AssetPack:
     root: Path
-    records: list[BundleRecord]
+    catalog: Catalog
 
     def __init__(self, root: str | Path) -> None:
         self.root = Path(root).resolve()
         if not self.root.is_dir():
             raise FileNotFoundError(f"asset pack directory not found: {self.root}")
-        self.records = load_catalog_records(self.root)
+        self.catalog = load_catalog_records(self.root)
 
     def load(
         self,
