@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 from Crypto.Cipher import AES
@@ -7,6 +8,9 @@ from Crypto.Cipher import AES
 AES_BLOCKS_PER_CHUNK = 64
 COUNTER_CHUNK_SIZE = 1024
 DEFAULT_BATCH_CHUNKS = 256
+KEY_HEADER_SIZE = 32
+BLOCK_SIZE = 16
+ZERO_IV = b"\x00" * BLOCK_SIZE
 
 
 def _encrypt_counter_blocks(chunk_index: int, chunk_count: int, cipher: Any) -> bytes:
@@ -47,3 +51,27 @@ def decrypt_bundle(
         offset += chunk_size
         chunk_index += chunk_count
     return bytes(result)
+
+
+def derive_octo_default_key(data: bytes) -> bytes:
+    if len(data) < KEY_HEADER_SIZE:
+        raise ValueError(f"catalog.bin must be at least {KEY_HEADER_SIZE} bytes")
+    return data[8:16] + data[24:32] + data[0:8] + data[16:24]
+
+
+def decrypt_catalog_bytes(data: bytes) -> bytes:
+    if len(data) <= KEY_HEADER_SIZE:
+        raise ValueError("catalog.bin does not contain any ciphertext payload")
+
+    key = derive_octo_default_key(data)
+    plain = AES.new(key, AES.MODE_CBC, iv=ZERO_IV).decrypt(data[KEY_HEADER_SIZE:])
+    pad = plain[-1]
+    if pad < 1 or pad > BLOCK_SIZE:
+        raise ValueError(f"invalid PKCS7 padding size: {pad}")
+    if plain[-pad:] != bytes([pad]) * pad:
+        raise ValueError("invalid PKCS7 padding bytes")
+    return plain[:-pad]
+
+
+def decrypt_catalog_file(path: Path) -> bytes:
+    return decrypt_catalog_bytes(path.read_bytes())
